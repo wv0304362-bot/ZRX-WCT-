@@ -178,7 +178,7 @@
         <span class="dot"></span>
         <span class="brand-title">LOTUX // MODULE</span>
       </div>
-      <span class="status-pill">3 SMTP • 1M</span>
+      <span class="status-pill">1 POR VEZ • 1M</span>
     </header>
 
     <div class="group">
@@ -193,11 +193,12 @@
 
     <button id="btnEnviar" type="button" onclick="executar()">Iniciar Envio</button>
 
-    <div id="console" class="console">Pronto. Usa todas as contas automaticamente • Delay: 1m.</div>
+    <div id="console" class="console">Pronto. Alterna 1 conta por envio • Delay: 1m.</div>
   </main>
 
   <script>
     const DELAY_MS = 60 * 1000; // 1 minuto
+    const TOTAL_CONTAS = 3;
     const TOTAL_TEMPLATES = 5;
 
     function formatarTempo(ms) {
@@ -245,12 +246,14 @@
 
       btn.disabled = true;
       btn.textContent = "Em execução...";
-      let historico = `Alvo: ${numero} | Meta: ${qtd} envios | Todas as contas | Delay: 1m`;
+      let historico = `Alvo: ${numero} | Meta: ${qtd} envios | 1 conta por vez | Delay: 1m`;
       out.textContent = historico;
 
       for (let passo = 1; passo <= qtd; passo++) {
+        const contaIndex = (passo - 1) % TOTAL_CONTAS;
         const templateIndex = (passo - 1) % TOTAL_TEMPLATES;
-        historico += `\n[ENVIANDO ${passo}/${qtd}] Modelo #${templateIndex + 1} (todas as contas)...`;
+
+        historico += `\n[ENVIANDO ${passo}/${qtd}] Conta #${contaIndex + 1} • Modelo #${templateIndex + 1}...`;
         out.innerHTML = historico;
 
         try {
@@ -259,22 +262,17 @@
             headers: { "Content-Type": "application/json" },
             body: JSON.stringify({
               numero,
-              contaIndex: "todas",
+              contaIndex,
               templateIndex
             })
           });
 
           const data = await resp.json();
 
-          if (!resp.ok) {
-            historico += `\n<span class="err">[ERRO ${passo}/${qtd}] ${data.erro || "Falha na requisição."}</span>`;
+          if (!resp.ok || !data.ok) {
+            historico += `\n<span class="err">[ERRO ${passo}/${qtd}] ${data.conta || ""} — ${data.erro || "Falha na requisição."}</span>`;
           } else {
-            const linhas = data.logs.map((item) =>
-              item.status === "OK"
-                ? `<span class="ok">[OK] ${item.conta} — Modelo #${item.template}</span>`
-                : `<span class="err">[ERRO] ${item.conta} — Modelo #${item.template}: ${item.detalhe}</span>`
-            );
-            historico += `\n` + linhas.join("\n");
+            historico += `\n<span class="ok">[OK ${passo}/${qtd}] ${data.conta} — Modelo #${data.template}</span>`;
           }
         } catch (err) {
           historico += `\n<span class="err">[FALHA DE REDE ${passo}/${qtd}] ${err.message}</span>`;

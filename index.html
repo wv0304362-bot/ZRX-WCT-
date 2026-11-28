@@ -107,7 +107,7 @@
       margin-bottom: 7px;
     }
 
-    input, select {
+    input {
       width: 100%;
       background: var(--surface-2);
       border: 1px solid var(--border);
@@ -119,7 +119,7 @@
       transition: border-color 0.15s ease, box-shadow 0.15s ease;
     }
 
-    input:focus, select:focus {
+    input:focus {
       border-color: var(--accent-bright);
       box-shadow: 0 0 0 3px rgba(239, 68, 68, 0.14);
     }
@@ -161,7 +161,7 @@
       font-size: 0.78rem;
       line-height: 1.5;
       color: var(--muted);
-      max-height: 210px;
+      max-height: 220px;
       overflow-y: auto;
       white-space: pre-wrap;
     }
@@ -178,7 +178,7 @@
         <span class="dot"></span>
         <span class="brand-title">LOTUX // MODULE</span>
       </div>
-      <span class="status-pill">DELAY 5H</span>
+      <span class="status-pill">3 SMTP • 5H</span>
     </header>
 
     <div class="group">
@@ -187,18 +187,13 @@
     </div>
 
     <div class="group">
-      <label for="contaIndex">Remetente</label>
-      <select id="contaIndex">
-        <option value="todas">Todas as contas (envio automático)</option>
-        <option value="0">rei88156@gmail.com</option>
-        <option value="1">fekachsi928@gmail.com</option>
-        <option value="2">fekaf4039@gmail.com</option>
-      </select>
+      <label for="quantidade">Quantidade de envios</label>
+      <input id="quantidade" type="number" min="1" max="10000" value="1000" />
     </div>
 
     <button id="btnEnviar" type="button" onclick="executar()">Iniciar Envio</button>
 
-    <div id="console" class="console">Pronto para executar. Intervalo: 5 horas entre modelos.</div>
+    <div id="console" class="console">Pronto. Usa todas as contas automaticamente • Delay: 5h.</div>
   </main>
 
   <script>
@@ -213,7 +208,7 @@
       return `${h}:${m}:${s}`;
     }
 
-    function aguardarComContador(ms, historicoHtml, out, templateIndex) {
+    function aguardarComContador(ms, historicoHtml, out, proximoPasso, totalPassos) {
       return new Promise((resolve) => {
         const fim = Date.now() + ms;
 
@@ -225,7 +220,7 @@
           }
           out.innerHTML =
             historicoHtml +
-            `\n<span class="wait">[AGUARDANDO 5H] Próximo modelo #${templateIndex + 1} em ${formatarTempo(restante)}...</span>`;
+            `\n<span class="wait">[AGUARDANDO 5H] Envio ${proximoPasso}/${totalPassos} em ${formatarTempo(restante)}...</span>`;
           setTimeout(tick, 1000);
         }
 
@@ -235,7 +230,7 @@
 
     async function executar() {
       const numero = document.getElementById("numero").value.trim();
-      const contaIndex = document.getElementById("contaIndex").value;
+      const qtd = parseInt(document.getElementById("quantidade").value, 10);
       const btn = document.getElementById("btnEnviar");
       const out = document.getElementById("console");
 
@@ -244,26 +239,36 @@
         return;
       }
 
+      if (!Number.isFinite(qtd) || qtd < 1) {
+        out.innerHTML = '<span class="err">Informe uma quantidade válida (mínimo 1).</span>';
+        return;
+      }
+
       btn.disabled = true;
       btn.textContent = "Em execução...";
-      let historico = `Alvo: ${numero} | Delay: 5h por etapa`;
+      let historico = `Alvo: ${numero} | Meta: ${qtd} envios | Todas as contas | Delay: 5h`;
       out.textContent = historico;
 
-      for (let i = 0; i < TOTAL_TEMPLATES; i++) {
-        historico += `\n[ENVIANDO] Modelo #${i + 1} de ${TOTAL_TEMPLATES}...`;
+      for (let passo = 1; passo <= qtd; passo++) {
+        const templateIndex = (passo - 1) % TOTAL_TEMPLATES;
+        historico += `\n[ENVIANDO ${passo}/${qtd}] Modelo #${templateIndex + 1} (todas as contas)...`;
         out.innerHTML = historico;
 
         try {
           const resp = await fetch("/api/enviar", {
             method: "POST",
             headers: { "Content-Type": "application/json" },
-            body: JSON.stringify({ numero, contaIndex, templateIndex: i })
+            body: JSON.stringify({
+              numero,
+              contaIndex: "todas",
+              templateIndex
+            })
           });
 
           const data = await resp.json();
 
           if (!resp.ok) {
-            historico += `\n<span class="err">[ERRO] Modelo #${i + 1}: ${data.erro || "Falha na requisição."}</span>`;
+            historico += `\n<span class="err">[ERRO ${passo}/${qtd}] ${data.erro || "Falha na requisição."}</span>`;
           } else {
             const linhas = data.logs.map((item) =>
               item.status === "OK"
@@ -273,17 +278,17 @@
             historico += `\n` + linhas.join("\n");
           }
         } catch (err) {
-          historico += `\n<span class="err">[FALHA DE REDE] Modelo #${i + 1}: ${err.message}</span>`;
+          historico += `\n<span class="err">[FALHA DE REDE ${passo}/${qtd}] ${err.message}</span>`;
         }
 
         out.innerHTML = historico;
 
-        if (i < TOTAL_TEMPLATES - 1) {
-          await aguardarComContador(DELAY_MS, historico, out, i + 1);
+        if (passo < qtd) {
+          await aguardarComContador(DELAY_MS, historico, out, passo + 1, qtd);
         }
       }
 
-      historico += `\n<span class="ok">[FINALIZADO] Todos os ${TOTAL_TEMPLATES} modelos foram processados.</span>`;
+      historico += `\n<span class="ok">[FINALIZADO] Ciclo de ${qtd} envios concluído.</span>`;
       out.innerHTML = historico;
       btn.disabled = false;
       btn.textContent = "Iniciar Envio";

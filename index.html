@@ -178,7 +178,7 @@
         <span class="dot"></span>
         <span class="brand-title">LOTUX // MODULE</span>
       </div>
-      <span class="status-pill">3 SMTP • 5H</span>
+      <span class="status-pill">3 SMTP • 1M</span>
     </header>
 
     <div class="group">
@@ -193,19 +193,18 @@
 
     <button id="btnEnviar" type="button" onclick="executar()">Iniciar Envio</button>
 
-    <div id="console" class="console">Pronto. Usa todas as contas automaticamente • Delay: 5h.</div>
+    <div id="console" class="console">Pronto. Usa todas as contas automaticamente • Delay: 1m.</div>
   </main>
 
   <script>
-    const DELAY_MS = 5 * 60 * 60 * 1000; // 5 horas
+    const DELAY_MS = 60 * 1000; // 1 minuto
     const TOTAL_TEMPLATES = 5;
 
     function formatarTempo(ms) {
       const totalSeg = Math.max(0, Math.floor(ms / 1000));
-      const h = String(Math.floor(totalSeg / 3600)).padStart(2, "0");
-      const m = String(Math.floor((totalSeg % 3600) / 60)).padStart(2, "0");
+      const m = String(Math.floor(totalSeg / 60)).padStart(2, "0");
       const s = String(totalSeg % 60).padStart(2, "0");
-      return `${h}:${m}:${s}`;
+      return `${m}:${s}`;
     }
 
     function aguardarComContador(ms, historicoHtml, out, proximoPasso, totalPassos) {
@@ -220,7 +219,7 @@
           }
           out.innerHTML =
             historicoHtml +
-            `\n<span class="wait">[AGUARDANDO 5H] Envio ${proximoPasso}/${totalPassos} em ${formatarTempo(restante)}...</span>`;
+            `\n<span class="wait">[AGUARDANDO 1M] Envio ${proximoPasso}/${totalPassos} em ${formatarTempo(restante)}...</span>`;
           setTimeout(tick, 1000);
         }
 
@@ -246,7 +245,7 @@
 
       btn.disabled = true;
       btn.textContent = "Em execução...";
-      let historico = `Alvo: ${numero} | Meta: ${qtd} envios | Todas as contas | Delay: 5h`;
+      let historico = `Alvo: ${numero} | Meta: ${qtd} envios | Todas as contas | Delay: 1m`;
       out.textContent = historico;
 
       for (let passo = 1; passo <= qtd; passo++) {

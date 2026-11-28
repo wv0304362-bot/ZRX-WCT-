@@ -3,259 +3,290 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>⛩️ PAINEL DE REPORT // ZRX</title>
+  <title>LOTUX // Painel de Disparo</title>
   <style>
     :root {
-      --bg: #070709;
-      --card: #0e0e13;
-      --border: #261216;
-      --red: #dc2626;
-      --red-dark: #7f1d1d;
-      --red-glow: rgba(220, 38, 38, 0.35);
-      --text: #f3f4f6;
-      --muted: #9ca3af;
+      --bg: #060608;
+      --surface: #0d0d10;
+      --surface-2: #131318;
+      --border: #1f1618;
+      --accent: #b91c1c;
+      --accent-bright: #ef4444;
+      --text: #f4f4f6;
+      --muted: #8b8d98;
     }
 
     * {
       box-sizing: border-box;
       margin: 0;
       padding: 0;
-      font-family: 'Segoe UI', Roboto, monospace, sans-serif;
+      font-family: Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
     }
 
     body {
-      background: radial-gradient(circle at top, #18090c 0%, var(--bg) 65%);
-      color: var(--text);
       min-height: 100vh;
+      background:
+        radial-gradient(circle at 50% 0%, rgba(185, 28, 28, 0.14), transparent 55%),
+        var(--bg);
+      color: var(--text);
       display: flex;
+      align-items: center;
       justify-content: center;
-      align-items: center;
-      padding: 18px;
+      padding: 20px;
     }
 
-    .panel {
+    .card {
       width: 100%;
-      max-width: 680px;
-      background: var(--card);
+      max-width: 480px;
+      background: var(--surface);
       border: 1px solid var(--border);
-      border-radius: 14px;
+      border-radius: 12px;
       padding: 24px;
-      box-shadow: 0 0 35px rgba(0, 0, 0, 0.9), 0 0 18px var(--red-glow);
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.75);
     }
 
-    .header {
-      border-bottom: 1px solid var(--border);
-      padding-bottom: 14px;
-      margin-bottom: 20px;
+    .top {
       display: flex;
-      justify-content: space-between;
       align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding-bottom: 18px;
+      margin-bottom: 20px;
+      border-bottom: 1px solid var(--border);
     }
 
-    .header h1 {
-      font-size: 1.25rem;
-      letter-spacing: 2px;
-      color: #fff;
-      text-shadow: 0 0 10px var(--red);
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      min-width: 0;
     }
 
-    .badge {
-      font-size: 0.72rem;
-      padding: 4px 10px;
-      border-radius: 999px;
-      background: rgba(220, 38, 38, 0.15);
-      border: 1px solid var(--red);
+    .dot {
+      width: 9px;
+      height: 9px;
+      border-radius: 50%;
+      background: var(--accent-bright);
+      box-shadow: 0 0 10px var(--accent-bright);
+      flex-shrink: 0;
+    }
+
+    .brand-title {
+      font-size: 0.95rem;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .status-pill {
+      font-size: 0.7rem;
+      font-weight: 600;
       color: #fca5a5;
-      letter-spacing: 1px;
+      background: rgba(185, 28, 28, 0.14);
+      border: 1px solid rgba(239, 68, 68, 0.35);
+      padding: 4px 9px;
+      border-radius: 6px;
+      white-space: nowrap;
+      flex-shrink: 0;
     }
 
-    .grid {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 14px;
-      margin-bottom: 14px;
-    }
-
-    @media (max-width: 560px) {
-      .grid { grid-template-columns: 1fr; }
-    }
-
-    .field {
-      margin-bottom: 14px;
+    .group {
+      margin-bottom: 16px;
     }
 
     label {
       display: block;
-      font-size: 0.78rem;
+      font-size: 0.72rem;
+      font-weight: 600;
+      letter-spacing: 0.08em;
       text-transform: uppercase;
-      letter-spacing: 1px;
-      color: #fca5a5;
-      margin-bottom: 6px;
+      color: var(--muted);
+      margin-bottom: 7px;
     }
 
-    input, select, textarea {
+    input, select {
       width: 100%;
-      background: #09090c;
-      border: 1px solid #2b161b;
+      background: var(--surface-2);
+      border: 1px solid var(--border);
       border-radius: 8px;
-      padding: 11px 13px;
-      color: #fff;
+      padding: 12px 14px;
+      color: var(--text);
       font-size: 0.95rem;
       outline: none;
-      transition: 0.2s;
+      transition: border-color 0.15s ease, box-shadow 0.15s ease;
     }
 
-    input:focus, select:focus, textarea:focus {
-      border-color: var(--red);
-      box-shadow: 0 0 10px var(--red-glow);
+    input:focus, select:focus {
+      border-color: var(--accent-bright);
+      box-shadow: 0 0 0 3px rgba(239, 68, 68, 0.14);
     }
 
-    textarea {
-      resize: vertical;
-      min-height: 130px;
-      line-height: 1.45;
-    }
-
-    .hint {
-      font-size: 0.75rem;
-      color: var(--muted);
-      margin-top: 5px;
-    }
-
-    .btn-send {
+    button {
       width: 100%;
-      padding: 14px;
       margin-top: 6px;
-      background: linear-gradient(135deg, #991b1b, var(--red));
-      border: 1px solid #f87171;
+      padding: 13px 16px;
+      border: 1px solid rgba(248, 113, 113, 0.35);
       border-radius: 8px;
+      background: linear-gradient(180deg, #dc2626 0%, #991b1b 100%);
       color: #fff;
+      font-size: 0.88rem;
       font-weight: 700;
-      font-size: 1rem;
-      letter-spacing: 1.5px;
+      letter-spacing: 0.08em;
       text-transform: uppercase;
       cursor: pointer;
-      box-shadow: 0 0 16px var(--red-glow);
-      transition: 0.2s;
+      transition: opacity 0.15s ease, transform 0.15s ease;
     }
 
-    .btn-send:hover {
-      filter: brightness(1.12);
+    button:hover {
+      opacity: 0.95;
       transform: translateY(-1px);
     }
 
-    .btn-send:disabled {
+    button:disabled {
       opacity: 0.5;
       cursor: not-allowed;
       transform: none;
     }
 
-    .terminal {
+    .console {
       margin-top: 18px;
-      background: #050507;
-      border: 1px solid #1f1215;
+      background: #070709;
+      border: 1px solid var(--border);
       border-radius: 8px;
       padding: 12px;
-      font-family: monospace;
-      font-size: 0.83rem;
-      color: #d1d5db;
-      min-height: 68px;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      font-size: 0.78rem;
+      line-height: 1.5;
+      color: var(--muted);
+      max-height: 210px;
+      overflow-y: auto;
       white-space: pre-wrap;
     }
 
     .ok { color: #4ade80; }
     .err { color: #f87171; }
+    .wait { color: #fbbf24; }
   </style>
 </head>
 <body>
-  <div class="panel">
-    <div class="header">
-      <h1>⛩️ REPORT SYSTEM // ZRX</h1>
-      <span class="badge">3 CONTAS ATIVAS</span>
-    </div>
-
-    <div class="grid">
-      <div>
-        <label for="numero">Número Alvo</label>
-        <input id="numero" type="text" placeholder="+55 91 99999-9999" />
+  <main class="card">
+    <header class="top">
+      <div class="brand">
+        <span class="dot"></span>
+        <span class="brand-title">LOTUX // MODULE</span>
       </div>
+      <span class="status-pill">DELAY 5H</span>
+    </header>
 
-      <div>
-        <label for="contaIndex">Conta Remetente</label>
-        <select id="contaIndex">
-          <option value="todas">⚡ Disparar com TODAS (3 e-mails)</option>
-          <option value="0">Conta 1 — rei88156@gmail.com</option>
-          <option value="1">Conta 2 — fekachsi928@gmail.com</option>
-          <option value="2">Conta 3 — fekaf4039@gmail.com</option>
-        </select>
-      </div>
+    <div class="group">
+      <label for="numero">Número</label>
+      <input id="numero" type="text" placeholder="+55 91 99999-9999" autocomplete="off" />
     </div>
 
-    <div class="field">
-      <label for="destino">E-mail de Destino (Suporte)</label>
-      <input id="destino" type="email" value="support@support.whatsapp.com" placeholder="support@support.whatsapp.com" />
+    <div class="group">
+      <label for="contaIndex">Remetente</label>
+      <select id="contaIndex">
+        <option value="todas">Todas as contas (envio automático)</option>
+        <option value="0">rei88156@gmail.com</option>
+        <option value="1">fekachsi928@gmail.com</option>
+        <option value="2">fekaf4039@gmail.com</option>
+      </select>
     </div>
 
-    <div class="field">
-      <label for="assunto">Assunto do E-mail</label>
-      <input id="assunto" type="text" placeholder="Ex: Denúncia de violação - {numero}" />
-    </div>
+    <button id="btnEnviar" type="button" onclick="executar()">Iniciar Envio</button>
 
-    <div class="field">
-      <label for="texto">Texto da Reclamação / Denúncia</label>
-      <textarea id="texto" placeholder="Escreva sua mensagem aqui. Use {numero} onde quiser que o número alvo apareça automaticamente..."></textarea>
-      <div class="hint">Dica: ao escrever <strong>{numero}</strong> no assunto ou no texto, o sistema troca pelo número digitado acima.</div>
-    </div>
-
-    <button id="btnEnviar" class="btn-send" onclick="disparar()">Enviar Denúncia</button>
-
-    <div class="terminal" id="log">[SISTEMA] Aguardando comando...</div>
-  </div>
+    <div id="console" class="console">Pronto para executar. Intervalo: 5 horas entre modelos.</div>
+  </main>
 
   <script>
-    async function disparar() {
+    const DELAY_MS = 5 * 60 * 60 * 1000; // 5 horas
+    const TOTAL_TEMPLATES = 5;
+
+    function formatarTempo(ms) {
+      const totalSeg = Math.max(0, Math.floor(ms / 1000));
+      const h = String(Math.floor(totalSeg / 3600)).padStart(2, "0");
+      const m = String(Math.floor((totalSeg % 3600) / 60)).padStart(2, "0");
+      const s = String(totalSeg % 60).padStart(2, "0");
+      return `${h}:${m}:${s}`;
+    }
+
+    function aguardarComContador(ms, historicoHtml, out, templateIndex) {
+      return new Promise((resolve) => {
+        const fim = Date.now() + ms;
+
+        function tick() {
+          const restante = fim - Date.now();
+          if (restante <= 0) {
+            resolve();
+            return;
+          }
+          out.innerHTML =
+            historicoHtml +
+            `\n<span class="wait">[AGUARDANDO 5H] Próximo modelo #${templateIndex + 1} em ${formatarTempo(restante)}...</span>`;
+          setTimeout(tick, 1000);
+        }
+
+        tick();
+      });
+    }
+
+    async function executar() {
       const numero = document.getElementById("numero").value.trim();
       const contaIndex = document.getElementById("contaIndex").value;
-      const destino = document.getElementById("destino").value.trim();
-      const assunto = document.getElementById("assunto").value.trim();
-      const texto = document.getElementById("texto").value.trim();
       const btn = document.getElementById("btnEnviar");
-      const log = document.getElementById("log");
+      const out = document.getElementById("console");
 
-      if (!numero || !destino || !assunto || !texto) {
-        log.innerHTML = '<span class="err">[ERRO] Preencha todos os campos antes de enviar.</span>';
+      if (!numero) {
+        out.innerHTML = '<span class="err">Informe um número para continuar.</span>';
         return;
       }
 
       btn.disabled = true;
-      btn.textContent = "ENVIANDO...";
-      log.textContent = "[PROCESSANDO] Conectando aos servidores SMTP via Vercel...";
+      btn.textContent = "Em execução...";
+      let historico = `Alvo: ${numero} | Delay: 5h por etapa`;
+      out.textContent = historico;
 
-      try {
-        const res = await fetch("/api/enviar", {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ numero, contaIndex, destino, assunto, texto })
-        });
+      for (let i = 0; i < TOTAL_TEMPLATES; i++) {
+        historico += `\n[ENVIANDO] Modelo #${i + 1} de ${TOTAL_TEMPLATES}...`;
+        out.innerHTML = historico;
 
-        const data = await res.json();
+        try {
+          const resp = await fetch("/api/enviar", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ numero, contaIndex, templateIndex: i })
+          });
 
-        if (!res.ok) {
-          log.innerHTML = `<span class="err">[FALHA] ${data.erro || "Erro no servidor."}</span>`;
-        } else {
-          const linhas = data.resultados.map(r =>
-            r.status === "Enviado"
-              ? `✔ ${r.conta} -> ENVIADO`
-              : `✖ ${r.conta} -> FALHA (${r.detalhe})`
-          );
-          log.innerHTML = `<span class="ok">[CONCLUÍDO]</span>\n` + linhas.join("\n");
+          const data = await resp.json();
+
+          if (!resp.ok) {
+            historico += `\n<span class="err">[ERRO] Modelo #${i + 1}: ${data.erro || "Falha na requisição."}</span>`;
+          } else {
+            const linhas = data.logs.map((item) =>
+              item.status === "OK"
+                ? `<span class="ok">[OK] ${item.conta} — Modelo #${item.template}</span>`
+                : `<span class="err">[ERRO] ${item.conta} — Modelo #${item.template}: ${item.detalhe}</span>`
+            );
+            historico += `\n` + linhas.join("\n");
+          }
+        } catch (err) {
+          historico += `\n<span class="err">[FALHA DE REDE] Modelo #${i + 1}: ${err.message}</span>`;
         }
-      } catch (e) {
-        log.innerHTML = `<span class="err">[ERRO DE REDE] ${e.message}</span>`;
-      } finally {
-        btn.disabled = false;
-        btn.textContent = "Enviar Denúncia";
+
+        out.innerHTML = historico;
+
+        if (i < TOTAL_TEMPLATES - 1) {
+          await aguardarComContador(DELAY_MS, historico, out, i + 1);
+        }
       }
+
+      historico += `\n<span class="ok">[FINALIZADO] Todos os ${TOTAL_TEMPLATES} modelos foram processados.</span>`;
+      out.innerHTML = historico;
+      btn.disabled = false;
+      btn.textContent = "Iniciar Envio";
     }
   </script>
 </body>

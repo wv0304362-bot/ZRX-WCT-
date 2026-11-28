@@ -1,509 +1,262 @@
 <!DOCTYPE html>
 <html lang="pt-BR">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>𝐵𝐴𝑁 𝐶𝐻𝐸𝐶𝐾𝐸𝑅 𝑍𝑅𝑋</title>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>⛩️ PAINEL DE REPORT // ZRX</title>
   <style>
+    :root {
+      --bg: #070709;
+      --card: #0e0e13;
+      --border: #261216;
+      --red: #dc2626;
+      --red-dark: #7f1d1d;
+      --red-glow: rgba(220, 38, 38, 0.35);
+      --text: #f3f4f6;
+      --muted: #9ca3af;
+    }
+
     * {
       box-sizing: border-box;
       margin: 0;
       padding: 0;
-      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      font-family: 'Segoe UI', Roboto, monospace, sans-serif;
     }
 
     body {
-      background-color: #ffffff;
-      color: #111b21;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
+      background: radial-gradient(circle at top, #18090c 0%, var(--bg) 65%);
+      color: var(--text);
       min-height: 100vh;
-      padding: 16px 24px;
-    }
-
-    .top-bar {
-      width: 100%;
-      max-width: 420px;
       display: flex;
-      justify-content: flex-end;
-      padding: 8px 0 20px 0;
-    }
-
-    .dots-menu {
-      font-size: 22px;
-      color: #54656f;
-      cursor: pointer;
-      user-select: none;
-    }
-
-    .container {
-      width: 100%;
-      max-width: 380px;
-      display: flex;
-      flex-direction: column;
+      justify-content: center;
       align-items: center;
-      text-align: center;
+      padding: 18px;
     }
 
-    h1 {
-      font-size: 22px;
-      font-weight: 500;
-      color: #111b21;
+    .panel {
+      width: 100%;
+      max-width: 680px;
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 24px;
+      box-shadow: 0 0 35px rgba(0, 0, 0, 0.9), 0 0 18px var(--red-glow);
+    }
+
+    .header {
+      border-bottom: 1px solid var(--border);
+      padding-bottom: 14px;
+      margin-bottom: 20px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .header h1 {
+      font-size: 1.25rem;
+      letter-spacing: 2px;
+      color: #fff;
+      text-shadow: 0 0 10px var(--red);
+    }
+
+    .badge {
+      font-size: 0.72rem;
+      padding: 4px 10px;
+      border-radius: 999px;
+      background: rgba(220, 38, 38, 0.15);
+      border: 1px solid var(--red);
+      color: #fca5a5;
+      letter-spacing: 1px;
+    }
+
+    .grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 14px;
       margin-bottom: 14px;
     }
 
-    .subtitle {
-      font-size: 13.5px;
-      color: #54656f;
-      line-height: 1.45;
-      margin-bottom: 28px;
+    @media (max-width: 560px) {
+      .grid { grid-template-columns: 1fr; }
     }
 
-    .country-box {
-      width: 100%;
-      max-width: 280px;
-      border-bottom: 1.5px solid #00a884;
-      padding: 8px 4px;
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      margin-bottom: 16px;
-      position: relative;
+    .field {
+      margin-bottom: 14px;
     }
 
-    .country-title {
-      width: 100%;
-      text-align: center;
-      font-size: 16px;
-      color: #111b21;
-      font-weight: 500;
-    }
-
-    .dropdown-arrow {
-      color: #00a884;
-      font-size: 12px;
-      position: absolute;
-      right: 6px;
-    }
-
-    .phone-row {
-      width: 100%;
-      max-width: 280px;
-      display: flex;
-      gap: 12px;
-      margin-bottom: 30px;
-    }
-
-    .ddi-box {
-      width: 68px;
-      border-bottom: 1.5px solid #00a884;
-      display: flex;
-      align-items: center;
-      padding: 6px 4px;
-      font-size: 16px;
-      color: #111b21;
-    }
-
-    .ddi-box span {
-      color: #54656f;
-      margin-right: 4px;
-    }
-
-    .ddi-input {
-      width: 100%;
-      border: none;
-      outline: none;
-      font-size: 16px;
-      color: #111b21;
-      background: transparent;
-    }
-
-    .number-box {
-      flex: 1;
-      border-bottom: 2px solid #00a884;
-      padding: 6px 4px;
-    }
-
-    .number-input {
-      width: 100%;
-      border: none;
-      outline: none;
-      font-size: 16px;
-      color: #111b21;
-      background: transparent;
-    }
-
-    .number-input::placeholder {
-      color: #8696a0;
-    }
-
-    .btn-checker {
-      width: 100%;
-      padding: 13px;
-      border-radius: 24px;
-      border: none;
-      font-size: 15px;
-      font-weight: 600;
-      background-color: #e9edef;
-      color: #8696a0;
-      cursor: not-allowed;
-      transition: all 0.2s ease;
-    }
-
-    .btn-checker.active {
-      background-color: #00a884;
-      color: #ffffff;
-      cursor: pointer;
-    }
-
-    .btn-checker.active:hover {
-      background-color: #008f6f;
-    }
-
-    .result-card {
-      width: 100%;
-      margin-top: 18px;
-      padding: 14px;
-      border-radius: 12px;
-      border: 1px solid #e9edef;
-      background-color: #f8f9fa;
-      display: none;
-      text-align: left;
-      font-size: 13.5px;
-      line-height: 1.45;
-      word-break: break-word;
-    }
-
-    .result-card.success {
-      border-color: #00a884;
-      background-color: #e7fce3;
-      color: #111b21;
-    }
-
-    .result-card.banned {
-      border-color: #ea0038;
-      background-color: #fde8ec;
-      color: #8f0021;
-    }
-
-    .result-card.warning {
-      border-color: #f59e0b;
-      background-color: #fef3c7;
-      color: #92400e;
-    }
-
-    .result-title {
-      font-weight: 700;
+    label {
+      display: block;
+      font-size: 0.78rem;
+      text-transform: uppercase;
+      letter-spacing: 1px;
+      color: #fca5a5;
       margin-bottom: 6px;
-      font-size: 14px;
     }
 
-    .raw-box {
-      margin-top: 8px;
-      padding: 8px;
+    input, select, textarea {
+      width: 100%;
+      background: #09090c;
+      border: 1px solid #2b161b;
       border-radius: 8px;
-      background: rgba(0, 0, 0, 0.05);
+      padding: 11px 13px;
+      color: #fff;
+      font-size: 0.95rem;
+      outline: none;
+      transition: 0.2s;
+    }
+
+    input:focus, select:focus, textarea:focus {
+      border-color: var(--red);
+      box-shadow: 0 0 10px var(--red-glow);
+    }
+
+    textarea {
+      resize: vertical;
+      min-height: 130px;
+      line-height: 1.45;
+    }
+
+    .hint {
+      font-size: 0.75rem;
+      color: var(--muted);
+      margin-top: 5px;
+    }
+
+    .btn-send {
+      width: 100%;
+      padding: 14px;
+      margin-top: 6px;
+      background: linear-gradient(135deg, #991b1b, var(--red));
+      border: 1px solid #f87171;
+      border-radius: 8px;
+      color: #fff;
+      font-weight: 700;
+      font-size: 1rem;
+      letter-spacing: 1.5px;
+      text-transform: uppercase;
+      cursor: pointer;
+      box-shadow: 0 0 16px var(--red-glow);
+      transition: 0.2s;
+    }
+
+    .btn-send:hover {
+      filter: brightness(1.12);
+      transform: translateY(-1px);
+    }
+
+    .btn-send:disabled {
+      opacity: 0.5;
+      cursor: not-allowed;
+      transform: none;
+    }
+
+    .terminal {
+      margin-top: 18px;
+      background: #050507;
+      border: 1px solid #1f1215;
+      border-radius: 8px;
+      padding: 12px;
       font-family: monospace;
-      font-size: 12px;
-      max-height: 120px;
-      overflow-y: auto;
+      font-size: 0.83rem;
+      color: #d1d5db;
+      min-height: 68px;
+      white-space: pre-wrap;
     }
 
-    .loader {
-      display: inline-block;
-      width: 14px;
-      height: 14px;
-      border: 2px solid #00a884;
-      border-top-color: transparent;
-      border-radius: 50%;
-      animation: spin 0.7s linear infinite;
-      margin-right: 6px;
-      vertical-align: middle;
-    }
-
-    @keyframes spin {
-      to { transform: rotate(360deg); }
-    }
-
-    .divider {
-      width: 100%;
-      display: flex;
-      align-items: center;
-      margin: 26px 0 18px 0;
-      color: #8696a0;
-      font-size: 13px;
-    }
-
-    .divider::before,
-    .divider::after {
-      content: "";
-      flex: 1;
-      height: 1px;
-      background-color: #e9edef;
-    }
-
-    .divider span {
-      padding: 0 14px;
-    }
-
-    .meta-info {
-      font-size: 13.5px;
-      color: #54656f;
-      line-height: 1.4;
-      margin-bottom: 18px;
-    }
-
-    .profile-card {
-      width: 100%;
-      border: 1px solid #e9edef;
-      border-radius: 14px;
-      padding: 12px 16px;
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      box-shadow: 0 1px 3px rgba(0, 0, 0, 0.04);
-      text-align: left;
-    }
-
-    .profile-left {
-      display: flex;
-      align-items: center;
-      gap: 12px;
-    }
-
-    .avatar {
-      width: 44px;
-      height: 44px;
-      border-radius: 50%;
-      background-color: #111b21;
-      color: #00a884;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      font-weight: bold;
-      font-size: 15px;
-      flex-shrink: 0;
-    }
-
-    .profile-texts .small-label {
-      font-size: 12px;
-      color: #54656f;
-      margin-bottom: 2px;
-    }
-
-    .profile-texts .handle {
-      font-size: 13px;
-      font-weight: 600;
-      color: #111b21;
-    }
-
-    .arrow-right {
-      color: #54656f;
-      font-size: 18px;
-      font-weight: bold;
-    }
+    .ok { color: #4ade80; }
+    .err { color: #f87171; }
   </style>
 </head>
 <body>
-
-  <div class="top-bar">
-    <div class="dots-menu">⋮</div>
-  </div>
-
-  <div class="container">
-    <h1>𝐶𝐻𝐸𝐶𝐾 𝐵𝑌 𝐿𝑂𝑇𝑈𝑍𝐼𝑁</h1>
-
-    <p class="subtitle">
-      Insira o número com DDD para consultar o status via API integrada.
-    </p>
-
-    <div class="country-box">
-      <div class="country-title">𝐵𝐴𝑁 𝐶𝐻𝐸𝐶𝐾𝐸𝑅 𝑍𝑅𝑋</div>
-      <span class="dropdown-arrow">▼</span>
+  <div class="panel">
+    <div class="header">
+      <h1>⛩️ REPORT SYSTEM // ZRX</h1>
+      <span class="badge">3 CONTAS ATIVAS</span>
     </div>
 
-    <div class="phone-row">
-      <div class="ddi-box">
-        <span>+</span>
-        <input type="tel" id="ddi" class="ddi-input" value="55" maxlength="4">
+    <div class="grid">
+      <div>
+        <label for="numero">Número Alvo</label>
+        <input id="numero" type="text" placeholder="+55 91 99999-9999" />
       </div>
-      <div class="number-box">
-        <input type="tel" id="phone" class="number-input" placeholder="Número de telefone" maxlength="15">
+
+      <div>
+        <label for="contaIndex">Conta Remetente</label>
+        <select id="contaIndex">
+          <option value="todas">⚡ Disparar com TODAS (3 e-mails)</option>
+          <option value="0">Conta 1 — rei88156@gmail.com</option>
+          <option value="1">Conta 2 — fekachsi928@gmail.com</option>
+          <option value="2">Conta 3 — fekaf4039@gmail.com</option>
+        </select>
       </div>
     </div>
 
-    <button id="checkBtn" class="btn-checker" disabled>𝐶𝐻𝐸𝐾𝐸𝑅</button>
-
-    <div id="resultBox" class="result-card"></div>
-
-    <div class="divider"><span>ou</span></div>
-
-    <p class="meta-info">
-      Consulta direta com fallback automático entre rotas.
-    </p>
-
-    <div class="profile-card">
-      <div class="profile-left">
-        <div class="avatar">ZRX</div>
-        <div class="profile-texts">
-          <div class="small-label">Desenvolvido por</div>
-          <div class="handle">༺𝐿𝑂𝑇𝑈𝑋༻†༺ZRX༻</div>
-        </div>
-      </div>
-      <div class="arrow-right">›</div>
+    <div class="field">
+      <label for="destino">E-mail de Destino (Suporte)</label>
+      <input id="destino" type="email" value="support@support.whatsapp.com" placeholder="support@support.whatsapp.com" />
     </div>
+
+    <div class="field">
+      <label for="assunto">Assunto do E-mail</label>
+      <input id="assunto" type="text" placeholder="Ex: Denúncia de violação - {numero}" />
+    </div>
+
+    <div class="field">
+      <label for="texto">Texto da Reclamação / Denúncia</label>
+      <textarea id="texto" placeholder="Escreva sua mensagem aqui. Use {numero} onde quiser que o número alvo apareça automaticamente..."></textarea>
+      <div class="hint">Dica: ao escrever <strong>{numero}</strong> no assunto ou no texto, o sistema troca pelo número digitado acima.</div>
+    </div>
+
+    <button id="btnEnviar" class="btn-send" onclick="disparar()">Enviar Denúncia</button>
+
+    <div class="terminal" id="log">[SISTEMA] Aguardando comando...</div>
   </div>
 
   <script>
-    const ddiInput = document.getElementById('ddi');
-    const phoneInput = document.getElementById('phone');
-    const checkBtn = document.getElementById('checkBtn');
-    const resultBox = document.getElementById('resultBox');
+    async function disparar() {
+      const numero = document.getElementById("numero").value.trim();
+      const contaIndex = document.getElementById("contaIndex").value;
+      const destino = document.getElementById("destino").value.trim();
+      const assunto = document.getElementById("assunto").value.trim();
+      const texto = document.getElementById("texto").value.trim();
+      const btn = document.getElementById("btnEnviar");
+      const log = document.getElementById("log");
 
-    function validateInput() {
-      const cleanPhone = phoneInput.value.replace(/\D/g, '');
-      if (cleanPhone.length >= 8) {
-        checkBtn.disabled = false;
-        checkBtn.classList.add('active');
-      } else {
-        checkBtn.disabled = true;
-        checkBtn.classList.remove('active');
-      }
-    }
-
-    phoneInput.addEventListener('input', validateInput);
-
-    function fetchWithTimeout(url, timeoutMs = 7000) {
-      const controller = new AbortController();
-      const id = setTimeout(() => controller.abort(), timeoutMs);
-      return fetch(url, { signal: controller.signal }).finally(() => clearTimeout(id));
-    }
-
-    function classifyResponse(rawText) {
-      if (!rawText) return null;
-
-      // Verifica se o servidor gratuito retornou desafio JS/Cookie (InfinityFree/ByetHost)
-      if (rawText.includes('aes.js') || rawText.includes('__test=') || rawText.includes('Just a moment')) {
-        return { type: 'antibot', text: 'O servidor da API exigiu verificação de navegador (cookie/JS).' };
+      if (!numero || !destino || !assunto || !texto) {
+        log.innerHTML = '<span class="err">[ERRO] Preencha todos os campos antes de enviar.</span>';
+        return;
       }
 
-      const lower = rawText.toLowerCase();
+      btn.disabled = true;
+      btn.textContent = "ENVIANDO...";
+      log.textContent = "[PROCESSANDO] Conectando aos servidores SMTP via Vercel...";
 
-      // Tenta extrair JSON se vier formatado
       try {
-        const json = JSON.parse(rawText);
-        const serialized = JSON.stringify(json).toLowerCase();
+        const res = await fetch("/api/enviar", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ numero, contaIndex, destino, assunto, texto })
+        });
 
-        if (serialized.includes('banned') || serialized.includes('banido') || json.banned === true || json.status === false) {
-          return { type: 'banned', text: rawText };
+        const data = await res.json();
+
+        if (!res.ok) {
+          log.innerHTML = `<span class="err">[FALHA] ${data.erro || "Erro no servidor."}</span>`;
+        } else {
+          const linhas = data.resultados.map(r =>
+            r.status === "Enviado"
+              ? `✔ ${r.conta} -> ENVIADO`
+              : `✖ ${r.conta} -> FALHA (${r.detalhe})`
+          );
+          log.innerHTML = `<span class="ok">[CONCLUÍDO]</span>\n` + linhas.join("\n");
         }
-        if (serialized.includes('active') || serialized.includes('ativo') || serialized.includes('unbanned') || json.exists === true || json.status === true) {
-          return { type: 'success', text: rawText };
-        }
-        return { type: 'info', text: rawText };
-      } catch (_) {
-        // Resposta em texto puro ou HTML simples
-        if (lower.includes('banned') || lower.includes('banido') || lower.includes('bloqueado')) {
-          return { type: 'banned', text: rawText.replace(/<[^>]*>/g, ' ').trim() };
-        }
-        if (lower.includes('active') || lower.includes('ativo') || lower.includes('normal') || lower.includes('unbanned')) {
-          return { type: 'success', text: rawText.replace(/<[^>]*>/g, ' ').trim() };
-        }
-        return { type: 'info', text: rawText.replace(/<[^>]*>/g, ' ').trim() };
+      } catch (e) {
+        log.innerHTML = `<span class="err">[ERRO DE REDE] ${e.message}</span>`;
+      } finally {
+        btn.disabled = false;
+        btn.textContent = "Enviar Denúncia";
       }
     }
-
-    checkBtn.addEventListener('click', async () => {
-      const cleanDdi = ddiInput.value.replace(/\D/g, '');
-      const cleanPhone = phoneInput.value.replace(/\D/g, '');
-      const fullNumber = `${cleanDdi}${cleanPhone}`;
-
-      checkBtn.disabled = true;
-      checkBtn.textContent = 'VERIFICANDO...';
-
-      resultBox.className = 'result-card';
-      resultBox.style.display = 'block';
-      resultBox.innerHTML = `<div class="result-title"><span class="loader"></span>Consultando API...</div><div>Número: +${fullNumber}</div>`;
-
-      // Endpoints informados
-      const apiEndpoints = [
-        `https://banchek-by-awais.kesug.com/bancheck.php?numero=${fullNumber}`,
-        `https://banchek-by-awais.kesug.com/simdb.php?phone=${fullNumber}`
-      ];
-
-      // Tenta primeiro direto e depois via proxies CORS caso o servidor não envie cabeçalho Access-Control-Allow-Origin
-      const requestStrategies = [
-        { name: 'Direto', wrap: (u) => u, parse: async (r) => await r.text() },
-        { name: 'AllOrigins', wrap: (u) => `https://api.allorigins.win/raw?url=${encodeURIComponent(u)}`, parse: async (r) => await r.text() },
-        { name: 'CorsProxy', wrap: (u) => `https://corsproxy.io/?${encodeURIComponent(u)}`, parse: async (r) => await r.text() }
-      ];
-
-      let finalResult = null;
-      let usedSource = '';
-
-      for (const endpoint of apiEndpoints) {
-        for (const strategy of requestStrategies) {
-          try {
-            const res = await fetchWithTimeout(strategy.wrap(endpoint));
-            if (!res.ok) continue;
-
-            const raw = await strategy.parse(res);
-            const parsed = classifyResponse(raw);
-
-            if (parsed && parsed.type !== 'antibot' && parsed.text) {
-              finalResult = parsed;
-              usedSource = `${endpoint.includes('bancheck') ? 'bancheck.php' : 'simdb.php'} (${strategy.name})`;
-              break;
-            } else if (parsed && parsed.type === 'antibot') {
-              finalResult = parsed;
-              usedSource = strategy.name;
-            }
-          } catch (_) {
-            // Tenta próxima estratégia
-          }
-        }
-        if (finalResult && finalResult.type !== 'antibot') break;
-      }
-
-      if (!finalResult) {
-        resultBox.className = 'result-card warning';
-        resultBox.innerHTML = `
-          <div class="result-title">⚠️ Sem resposta da API</div>
-          <div>O servidor <b>banchek-by-awais.kesug.com</b> não respondeu ou bloqueou a conexão externa para <b>+${fullNumber}</b>.</div>
-        `;
-      } else if (finalResult.type === 'antibot') {
-        resultBox.className = 'result-card warning';
-        resultBox.innerHTML = `
-          <div class="result-title">⚠️ Proteção Anti-Bot do Host</div>
-          <div>${finalResult.text}</div>
-        `;
-      } else if (finalResult.type === 'success') {
-        resultBox.className = 'result-card success';
-        resultBox.innerHTML = `
-          <div class="result-title">✅ NÚMERO ATIVO</div>
-          <div>Consulta para <b>+${fullNumber}</b> via <b>${usedSource}</b>:</div>
-          <div class="raw-box">${finalResult.text}</div>
-        `;
-      } else if (finalResult.type === 'banned') {
-        resultBox.className = 'result-card banned';
-        resultBox.innerHTML = `
-          <div class="result-title">🚫 NÚMERO BANIDO</div>
-          <div>Consulta para <b>+${fullNumber}</b> via <b>${usedSource}</b>:</div>
-          <div class="raw-box">${finalResult.text}</div>
-        `;
-      } else {
-        resultBox.className = 'result-card';
-        resultBox.innerHTML = `
-          <div class="result-title">📄 Retorno da API (${usedSource})</div>
-          <div class="raw-box">${finalResult.text}</div>
-        `;
-      }
-
-      validateInput();
-      checkBtn.textContent = '𝐶𝐻𝐸𝐾𝐸𝑅';
-    });
   </script>
-
 </body>
 </html>

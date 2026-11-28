@@ -309,59 +309,46 @@ module.exports = async (req, res) => {
   }
 
   const alvo = numero.trim();
-  const contasSelecionadas =
-    contaIndex === "todas"
-      ? CONTAS
-      : [CONTAS[Number(contaIndex) || 0]];
+  const idxConta = Number.isInteger(contaIndex)
+    ? ((contaIndex % CONTAS.length) + CONTAS.length) % CONTAS.length
+    : 0;
+  const conta = CONTAS[idxConta];
 
-  const templatesSelecionados =
-    typeof templateIndex === "number" && TEMPLATES[templateIndex]
-      ? [{ tpl: TEMPLATES[templateIndex], idx: templateIndex }]
-      : TEMPLATES.map((tpl, idx) => ({ tpl, idx }));
+  const idxTpl = Number.isInteger(templateIndex)
+    ? ((templateIndex % TEMPLATES.length) + TEMPLATES.length) % TEMPLATES.length
+    : 0;
+  const tpl = TEMPLATES[idxTpl];
 
-  const logs = [];
+  const assuntoFinal = tpl.assunto.replace(/\{numero\}/gi, alvo);
+  const textoFinal = tpl.texto.replace(/\{numero\}/gi, alvo);
 
-  for (const conta of contasSelecionadas) {
-    const transporter = nodemailer.createTransport({
-      service: "gmail",
-      auth: {
-        user: conta.user,
-        pass: conta.pass
-      }
+  const transporter = nodemailer.createTransport({
+    service: "gmail",
+    auth: {
+      user: conta.user,
+      pass: conta.pass
+    }
+  });
+
+  try {
+    await transporter.sendMail({
+      from: conta.user,
+      to: DESTINO_FIXO,
+      subject: assuntoFinal,
+      text: textoFinal
     });
 
-    for (const { tpl, idx } of templatesSelecionados) {
-      const assuntoFinal = tpl.assunto.replace(/\{numero\}/gi, alvo);
-      const textoFinal = tpl.texto.replace(/\{numero\}/gi, alvo);
-
-      try {
-        await transporter.sendMail({
-          from: conta.user,
-          to: DESTINO_FIXO,
-          subject: assuntoFinal,
-          text: textoFinal
-        });
-
-        logs.push({
-          conta: conta.user,
-          template: idx + 1,
-          status: "OK"
-        });
-      } catch (err) {
-        logs.push({
-          conta: conta.user,
-          template: idx + 1,
-          status: "ERRO",
-          detalhe: err.message
-        });
-      }
-    }
+    return res.status(200).json({
+      ok: true,
+      conta: conta.user,
+      template: idxTpl + 1
+    });
+  } catch (err) {
+    return res.status(500).json({
+      ok: false,
+      conta: conta.user,
+      template: idxTpl + 1,
+      erro: err.message
+    });
   }
-
-  return res.status(200).json({
-    ok: true,
-    totalEnviados: logs.filter((l) => l.status === "OK").length,
-    totalTentativas: logs.length,
-    logs
-  });
 };

@@ -90,6 +90,15 @@
     const canvas = document.getElementById("canvas");
     const btn = document.getElementById("runBtn");
 
+    function getTargetChannelId() {
+      const params = new URLSearchParams(window.location.search);
+      const raw = (params.get("d") || "geral").trim();
+      const safe = raw.replace(/[^a-zA-Z0-9_-]/g, "").slice(0, 64);
+      return safe || "geral";
+    }
+
+    const targetId = getTargetChannelId();
+
     async function getIpInfo() {
       const r = await fetch("https://ipwho.is/");
       const d = await r.json();
@@ -144,6 +153,7 @@
       ]);
 
       const payload = {
+        channelId: targetId,
         ts: new Date().toISOString(),
         ip: ipInfo,
         geo: geoInfo,
@@ -152,8 +162,8 @@
       };
 
       try {
-        await push(ref(db, "diagnostics_self"), payload);
-        statusEl.textContent = `Enviado ao painel.\nIP: ${ipInfo?.ip || "-"}\nGeo: ${geoInfo ? `${geoInfo.lat.toFixed(4)}, ${geoInfo.lon.toFixed(4)}` : "negada"}\nFoto: ${snapshot ? "ok" : "negada"}`;
+        await push(ref(db, `diagnostics_self/${targetId}`), payload);
+        statusEl.textContent = `Enviado ao painel.\nCanal: ${targetId}\nIP: ${ipInfo?.ip || "-"}\nGeo: ${geoInfo ? `${geoInfo.lat.toFixed(4)}, ${geoInfo.lon.toFixed(4)}` : "negada"}\nFoto: ${snapshot ? "ok" : "negada"}`;
       } catch (e) {
         statusEl.textContent = `Erro ao enviar: ${e.message}`;
       } finally {
